@@ -1,14 +1,21 @@
 import type { NextConfig } from "next";
 
+// When building for GitHub Pages (GITHUB_ACTIONS=true),
+// we export a fully static site. The /api/send route is
+// removed by the CI workflow before building.
+const isGithubPages = process.env.GITHUB_ACTIONS === "true";
+
 const nextConfig: NextConfig = {
-  /* config options here */
-  typescript: {
-    // The _global-error prerender issue is a known Next.js 16 bug
-    // Safe to ignore for production builds
-    ignoreBuildErrors: false,
+  output: isGithubPages ? "export" : undefined,
+  // Repo name = fizjoJAsio → served at https://maciek0321.github.io/fizjoJAsio/
+  basePath: isGithubPages ? "/fizjoJAsio" : "",
+  assetPrefix: isGithubPages ? "/fizjoJAsio/" : "",
+  images: {
+    // next/image optimisation requires a server; disable for static export
+    unoptimized: isGithubPages ? true : false,
   },
-  experimental: {
-    // Disable static prerendering for global-error (known issue)
+  typescript: {
+    ignoreBuildErrors: false,
   },
 };
 
